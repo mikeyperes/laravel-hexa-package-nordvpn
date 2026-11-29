@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1 - 2026-11-28
+
+- Route NordVPN server recommendations and DNS-over-HTTPS reads through Hexa Core's guarded HTTP client.
+
 ## 1.9.0 - 2026-10-26
 
 - New IP without a named server (the Browser Console button, `nordvpn:assign <profile> --new-ip`) moves the

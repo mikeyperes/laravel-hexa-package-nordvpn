@@ -2,7 +2,10 @@
 
 namespace hexa_package_nordvpn\Services;
 
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Utils;
 use hexa_core\Models\Setting;
+use hexa_core\Security\Http\SafeOutboundHttpClient;
 use hexa_core\Services\CredentialService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -254,10 +257,16 @@ class NordVpnService
 
         return Cache::remember('nordvpn.https_proxy_hosts.'.$size, now()->addHours(max(1, (int) ($config['cache_hours'] ?? 6))), function () use ($config, $size): array {
             try {
-                $servers = Http::timeout(20)->get((string) ($config['servers_api'] ?? ''), [
+                $query = http_build_query([
                     'filters[servers_technologies][identifier]' => 'proxy_ssl',
                     'filters[country_id]' => (int) ($config['country_id'] ?? 228),
                     'limit' => $size,
+                ], '', '&', PHP_QUERY_RFC3986);
+                $url = (new Uri((string) ($config['servers_api'] ?? '')))->withQuery($query);
+                $servers = app(SafeOutboundHttpClient::class)->request('GET', (string) $url, [
+                    'timeout' => 20,
+                    'max_redirects' => 5,
+                    'headers' => ['User-Agent' => Utils::defaultUserAgent()],
                 ])->json();
             } catch (\Throwable) {
                 return [];
@@ -487,8 +496,17 @@ class NordVpnService
         $resolved = gethostbynamel($host) ?: [];
         foreach ((array) config('nordvpn.doh_resolvers', []) as $resolver) {
             try {
-                $answers = Http::timeout(5)->withHeaders(['Accept' => 'application/dns-json'])
-                    ->get((string) $resolver, ['name' => $host, 'type' => 'A'])->json('Answer');
+                $query = http_build_query(['name' => $host, 'type' => 'A'], '', '&', PHP_QUERY_RFC3986);
+                $url = (new Uri((string) $resolver))->withQuery($query);
+                $response = app(SafeOutboundHttpClient::class)->request('GET', (string) $url, [
+                    'timeout' => 5,
+                    'max_redirects' => 5,
+                    'headers' => [
+                        'Accept' => 'application/dns-json',
+                        'User-Agent' => Utils::defaultUserAgent(),
+                    ],
+                ])->json();
+                $answers = $response['Answer'] ?? [];
             } catch (\Throwable) {
                 continue;
             }
