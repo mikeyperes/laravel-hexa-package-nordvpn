@@ -2,7 +2,7 @@
 
 return [
     'enabled' => env('NORDVPN_PACKAGE_ENABLED', true),
-    'version' => '1.9.1',
+    'version' => '1.9.2',
 
     // Hexa Core CredentialService slug and key names for the NordVPN service credentials.
     'credential_slug' => 'nordvpn',

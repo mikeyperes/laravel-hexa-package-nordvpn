@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2 - 2026-12-26
+
+- Declared Browser Worker and Proxy as optional.
+- Added `OWNS.md`.
+
 ## 1.9.1 - 2026-11-28
 
 - Route NordVPN server recommendations and DNS-over-HTTPS reads through Hexa Core's guarded HTTP client.
