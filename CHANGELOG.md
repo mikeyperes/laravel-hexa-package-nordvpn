@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.4 - 2026-12-27
+- Fixed: when NordVPN's server list could not be fetched, the HTTPS exits were gone for 6 hours. The last good list is now used, and the fetch is tried again after 5 minutes (`https_proxy.retry_minutes`).
+
 ## 1.9.3 - 2026-12-27
 - Added: tests for everything the package does without contacting NordVPN.
 - Fixed: the entry for 1.8.0 asked for Proxy 1.4.0, a version Proxy's own files never stated. What it needs is in Proxy 1.3.1 and later.

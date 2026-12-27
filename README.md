@@ -8,7 +8,7 @@ Gives browser sessions and server requests an exit through NordVPN's servers: it
 - Package slug: `nordvpn`
 - Composer name: `hexawebsystems/laravel-hexa-package-nordvpn`
 - PHP namespace: `hexa_package_nordvpn`
-- Version: `1.9.3`
+- Version: `1.9.4`
 - Installed on: Code, Publish
 
 ## Required packages and tools
@@ -83,7 +83,7 @@ Kept by the package itself:
 - `credential_slug`, `credential_keys`: where the login is stored.
 - `servers`, `default_server`, `socks5_port` (1080): the SOCKS5 servers. NordVPN has none in Canada.
 - `new_ip_servers`, `egress_servers`: the servers for a new address and for server requests.
-- `https_proxy`: port 89, the country, the size of the list (3) and how long it is kept. Every server in use takes one of the account's connections.
+- `https_proxy`: port 89, the country, the size of the list (3), how long it is kept (6 hours) and when a failed fetch is tried again (5 minutes); until then the last good list is used. Every server in use takes one of the account's connections.
 - `egress_lookup_url` (`NORDVPN_EGRESS_LOOKUP_URL`, default `https://ipinfo.io/json`) and `test_timeout_seconds`: the test.
 - `doh_resolvers`, `known_nodes_per_server`: how another machine is found.
 - `links`: the page with the service login.

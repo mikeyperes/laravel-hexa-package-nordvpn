@@ -254,33 +254,62 @@ class NordVpnService
     {
         $config = (array) config('nordvpn.https_proxy', []);
         $size = max(1, (int) ($config['pool_size'] ?? 3));
+        $key = 'nordvpn.https_proxy_hosts.'.$size;
+        $kept = Cache::get($key);
+        if (is_array($kept)) {
+            return $kept;
+        }
 
-        return Cache::remember('nordvpn.https_proxy_hosts.'.$size, now()->addHours(max(1, (int) ($config['cache_hours'] ?? 6))), function () use ($config, $size): array {
-            try {
-                $query = http_build_query([
-                    'filters[servers_technologies][identifier]' => 'proxy_ssl',
-                    'filters[country_id]' => (int) ($config['country_id'] ?? 228),
-                    'limit' => $size,
-                ], '', '&', PHP_QUERY_RFC3986);
-                $url = (new Uri((string) ($config['servers_api'] ?? '')))->withQuery($query);
-                $servers = app(SafeOutboundHttpClient::class)->request('GET', (string) $url, [
-                    'timeout' => 20,
-                    'max_redirects' => 5,
-                    'headers' => ['User-Agent' => Utils::defaultUserAgent()],
-                ])->json();
-            } catch (\Throwable) {
-                return [];
-            }
-            $hosts = [];
-            foreach ((array) $servers as $server) {
-                $name = strtolower((string) ($server['hostname'] ?? ''));
-                if (preg_match('/^([a-z]{2}\d+)\.nordvpn\.com$/', $name, $m) === 1) {
-                    $hosts[] = $m[1].'.proxy.nordvpn.com';
-                }
-            }
+        // Summary: keeps NordVPN's server list, so a retry can take the next server without asking again.
+        // Issue: a failed fetch was kept like an answer, as an empty list for 6 hours; the HTTPS exits were gone for that time.
+        // Solution: only a list with servers counts as an answer. After a failure the last good list goes on being used and the
+        // fetch is tried again after a few minutes; not kept at all, a silent NordVPN would cost every request its full wait.
+        // Test: NordVpnServiceTest::test_a_failed_fetch_keeps_the_last_good_list_and_is_tried_again_soon.
+        $hosts = $this->fetchHttpsProxyHosts($config, $size);
+        if ($hosts !== []) {
+            Cache::put($key, $hosts, now()->addHours(max(1, (int) ($config['cache_hours'] ?? 6))));
+            Cache::forever($key.'.last', $hosts);
 
-            return array_slice($hosts, 0, $size);
-        });
+            return $hosts;
+        }
+        $hosts = array_values((array) Cache::get($key.'.last', []));
+        Cache::put($key, $hosts, now()->addMinutes(max(1, (int) ($config['retry_minutes'] ?? 5))));
+
+        return $hosts;
+    }
+
+    /**
+     * Ask NordVPN which HTTPS proxy servers it recommends now; an empty list when it cannot be read.
+     *
+     * @param  array<string, mixed>  $config
+     * @return list<string>
+     */
+    private function fetchHttpsProxyHosts(array $config, int $size): array
+    {
+        try {
+            $query = http_build_query([
+                'filters[servers_technologies][identifier]' => 'proxy_ssl',
+                'filters[country_id]' => (int) ($config['country_id'] ?? 228),
+                'limit' => $size,
+            ], '', '&', PHP_QUERY_RFC3986);
+            $url = (new Uri((string) ($config['servers_api'] ?? '')))->withQuery($query);
+            $servers = app(SafeOutboundHttpClient::class)->request('GET', (string) $url, [
+                'timeout' => 20,
+                'max_redirects' => 5,
+                'headers' => ['User-Agent' => Utils::defaultUserAgent()],
+            ])->json();
+        } catch (\Throwable) {
+            return [];
+        }
+        $hosts = [];
+        foreach ((array) $servers as $server) {
+            $name = strtolower((string) ($server['hostname'] ?? ''));
+            if (preg_match('/^([a-z]{2}\d+)\.nordvpn\.com$/', $name, $m) === 1) {
+                $hosts[] = $m[1].'.proxy.nordvpn.com';
+            }
+        }
+
+        return array_slice($hosts, 0, $size);
     }
 
     /**

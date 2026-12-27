@@ -2,7 +2,7 @@
 
 return [
     'enabled' => env('NORDVPN_PACKAGE_ENABLED', true),
-    'version' => '1.9.3',
+    'version' => '1.9.4',
 
     // Hexa Core CredentialService slug and key names for the NordVPN service credentials.
     'credential_slug' => 'nordvpn',
@@ -42,6 +42,8 @@ return [
         'country_id' => 228,
         'pool_size' => 3,
         'cache_hours' => 6,
+        // After a failed fetch the last good list is used; the next try comes after this many minutes.
+        'retry_minutes' => 5,
     ],
 
     // Exit-address lookup used by the connection test.

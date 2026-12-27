@@ -83,6 +83,34 @@ final class NordVpnServiceTest extends TestCase
         $this->assertSame('2', $query['limit']);
     }
 
+    /** A failed fetch, or an answer without servers, never replaces a good list, and is tried again soon. */
+    public function test_a_failed_fetch_keeps_the_last_good_list_and_is_tried_again_soon(): void
+    {
+        $answer = [];
+        $this->answerGuardedRequests(static function () use (&$answer): array {
+            return $answer ?? throw new \RuntimeException('NordVPN does not answer');
+        });
+        $service = $this->nordVpn();
+
+        $this->assertSame([], $service->httpsProxyHosts());
+        $answer = [['hostname' => 'us1001.nordvpn.com']];
+        $this->assertSame([], $service->httpsProxyHosts());
+        $this->assertCount(1, $this->asked);
+
+        $this->travel(6)->minutes();
+        $this->assertSame(['us1001.proxy.nordvpn.com'], $service->httpsProxyHosts());
+
+        $answer = null;
+        $this->travel(7)->hours();
+        $this->assertSame(['us1001.proxy.nordvpn.com'], $service->httpsProxyHosts());
+        $this->assertSame(1, $service->httpsExitCount());
+        $this->assertCount(3, $this->asked);
+
+        $answer = [['hostname' => 'us1002.nordvpn.com']];
+        $this->travel(6)->minutes();
+        $this->assertSame(['us1002.proxy.nordvpn.com'], $service->httpsProxyHosts());
+    }
+
     /** Without a saved login there is no exit of either kind, and nothing is asked. */
     public function test_without_a_login_there_is_no_exit(): void
     {
