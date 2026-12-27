@@ -8,14 +8,14 @@ Gives browser sessions and server requests an exit through NordVPN's servers: it
 - Package slug: `nordvpn`
 - Composer name: `hexawebsystems/laravel-hexa-package-nordvpn`
 - PHP namespace: `hexa_package_nordvpn`
-- Version: `1.9.2`
+- Version: `1.9.3`
 - Installed on: Code, Publish
 
 ## Required packages and tools
 
 - PHP `^8.2`.
 - `hexawebsystems/laravel-hexa-core`, any version: encrypted credentials, settings, guarded web requests (`SafeOutboundHttpClient`), sign-in checks, the credential field, documentation page and the package list.
-- Optional: `hexawebsystems/laravel-hexa-package-browser-worker` gives a browser session a NordVPN route; `hexawebsystems/laravel-hexa-package-proxy` uses NordVPN as an exit for server requests.
+- Optional: `hexawebsystems/laravel-hexa-package-browser-worker` gives a browser session a NordVPN route; `hexawebsystems/laravel-hexa-package-proxy`, 1.3.1 or later, uses NordVPN as an exit for server requests.
 
 ## Features
 
@@ -109,4 +109,6 @@ No tables. Core keeps the settings and credentials; the list of HTTPS proxies is
 
 ## Tests
 
-The package has no tests.
+Covered: the choice of a server, a browser's own server and machine, what is put back when a change fails, both exits for server requests, the connection test, the routes and the command. Nothing contacts NordVPN.
+
+Run from the application root: `php scripts/test-packages.php --package=laravel-hexa-package-nordvpn`

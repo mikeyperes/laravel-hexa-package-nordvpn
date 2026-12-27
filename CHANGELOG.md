@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3 - 2026-12-27
+- Added: tests for everything the package does without contacting NordVPN.
+- Fixed: the entry for 1.8.0 asked for Proxy 1.4.0, a version Proxy's own files never stated. What it needs is in Proxy 1.3.1 and later.
+
 ## 1.9.2 - 2026-12-26
 - Changed: Declared Browser Worker and Proxy as optional.
 - Added: Added `OWNS.md`.
@@ -24,7 +28,7 @@
 
 ## 1.8.0 - 2026-10-23
 - Changed: Both NordVPN exit routes implement `CountedEgressRoute` (`exitCount()`: SOCKS5 egress servers, HTTPS pool size), so
-  callers can try every NordVPN server with `exits(0)`. Needs Proxy 1.4.0.
+  callers can try every NordVPN server with `exits(0)`. Needs Proxy 1.3.1 or later.
 
 ## 1.7.0 - 2026-10-20
 - Added: `NordVpnHttpsEgressRoute` (key `nordvpn-https`) adds NordVPN's HTTPS proxy servers (port 89) as a second
